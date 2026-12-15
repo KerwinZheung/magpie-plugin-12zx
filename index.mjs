@@ -125,26 +125,44 @@ async function consoleKey(ctx, page, end, signal) {
     await consolePage.goto(`${page.consoleBase}/login`, { waitUntil: "domcontentloaded", timeout: 30000 });
     const self = await consoleSelf(consolePage);
     if (!self) {
-      const sso = consolePage.getByRole("button", { name: /12ZX/i }).first();
-      if (await sso.isVisible().catch(() => false)) await sso.click({ timeout: 4000 }).catch(() => {});
-      else await consolePage.goto(`${page.consoleBase}/api/oauth/oidc`, { waitUntil: "domcontentloaded", timeout: 30000 }).catch(() => {});
+      // Replicate the console's own OIDC button: state + authorization endpoint.
+      const state = await pageApi(consolePage, `${page.consoleBase}/api/oauth/state`);
+      const status = await pageApi(consolePage, `${page.consoleBase}/api/status`);
+      const info = status.data?.data || {};
+      check(state.data?.data && info.oidc && info.oidc_authorization_endpoint && info.oidc_client_id,
+        "公益站控制台未启用 12ZX 单点登录，无法自动获取 API 令牌。");
+      const server = String(info.server_address || page.consoleBase).replace(/\/+$/, "");
+      const target = new URL(info.oidc_authorization_endpoint);
+      target.searchParams.set("client_id", info.oidc_client_id);
+      target.searchParams.set("redirect_uri", `${server}/oauth/oidc`);
+      target.searchParams.set("response_type", "code");
+      target.searchParams.set("scope", "openid profile email");
+      target.searchParams.set("state", String(state.data.data));
+      await consolePage.goto(target.href, { waitUntil: "domcontentloaded", timeout: 30000 }).catch(() => {});
       await until(consolePage, end, async () => {
         const current = new URL(consolePage.url());
-        if (current.origin !== new URL(page.consoleBase).origin) return null;
-        return await consoleSelf(consolePage);
-      }, "已登录 12ZX，但未能自动完成公益站控制台单点登录；请重试或手动登录一次 api.12zx.net。", signal);
+        if (current.origin === new URL(page.consoleBase).origin) return await consoleSelf(consolePage);
+        if (current.origin === new URL(page.siteBase).origin) {
+          const approve = consolePage.getByRole("button", { name: /授权|同意|允许|Authorize|Approve/i }).first();
+          if (await approve.isVisible().catch(() => false)) await approve.click({ timeout: 4000 }).catch(() => {});
+        }
+        return null;
+      }, "已登录 12ZX，但未能自动完成公益站控制台单点登录；请在打开的窗口确认授权后重试。", signal);
     }
     const list = async () => extractTokenList((await pageApi(consolePage, `${page.consoleBase}/api/token`)).data);
     let token = pickToken(await list());
-    if (!token) {
-      await pageApi(consolePage, `${page.consoleBase}/api/token/`, {
-        method: "POST",
-        body: {
-          name: TOKEN_NAME, remain_quota: 0, unlimited_quota: true, expired_time: -1,
-          concurrent_limit: 0, models: "", bound_pool_id: 0, subnet: "",
-        },
-      });
-      token = pickToken(await list());
+    if (!token || token.name !== TOKEN_NAME) {
+      try {
+        await pageApi(consolePage, `${page.consoleBase}/api/token/`, {
+          method: "POST",
+          body: {
+            name: TOKEN_NAME, remain_quota: 0, unlimited_quota: true, expired_time: -1,
+            concurrent_limit: 0, models: "", bound_pool_id: 0, subnet: "",
+          },
+        });
+        const named = (await list()).find((item) => item.name === TOKEN_NAME && Number(item.status ?? 1) === 1);
+        if (named) token = named;
+      } catch { /* fall back to an existing enabled token */ }
     }
     check(token?.id !== undefined && token?.id !== null, "未能在 12ZX 控制台创建或找到可用的 API 令牌。");
     const keyResult = await pageApi(consolePage, `${page.consoleBase}/api/token/${encodeURIComponent(token.id)}/key`, { method: "POST" });
@@ -201,12 +219,14 @@ async function doCheckin(auth, runtime) {
       value: readState(file),
       save(next) { this.value = next; writeState(file, next); },
     };
+    const readProfile = async () => {
+      const result = await pageApi(page, `${runtime.siteBase}/api/users/${encodeURIComponent(userId)}`);
+      check(result.ok, `读取 12ZX 用户信息失败：${result.data?.message || `HTTP ${result.status}`}`);
+      return profileOf(result.data);
+    };
     const io = {
-      profile: async () => {
-        const result = await pageApi(page, `${runtime.siteBase}/api/users/${encodeURIComponent(userId)}`);
-        check(result.ok, `读取 12ZX 用户信息失败：${result.data?.message || `HTTP ${result.status}`}`);
-        return profileOf(result.data);
-      },
+      profile: readProfile,
+      refreshProfile: readProfile,
       checkin: async () => {
         const result = await pageApi(page, `${runtime.siteBase}/api/users/me/checkin`, { method: "POST" });
         check(result.ok && result.data?.success !== false,
