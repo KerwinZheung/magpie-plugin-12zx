@@ -1,0 +1,57 @@
+{
+  "name": "magpie-plugin-12zx",
+  "version": "0.1.0",
+  "description": "Magpie 12ZX 公益站插件：浏览器登录、每日自动签到、算力自动兑换与模型目录。",
+  "type": "module",
+  "main": "./index.mjs",
+  "files": [
+    "index.mjs",
+    "logic.mjs",
+    "contexts.mjs",
+    "test.mjs",
+    "README.md",
+    "LICENSE"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/KerwinZheung/magpie-plugin-12zx.git"
+  },
+  "homepage": "https://github.com/KerwinZheung/magpie-plugin-12zx#readme",
+  "bugs": {
+    "url": "https://github.com/KerwinZheung/magpie-plugin-12zx/issues"
+  },
+  "keywords": [
+    "magpie",
+    "magpie-plugin",
+    "12zx",
+    "checkin",
+    "compaction"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "playwright-core": "1.66.0"
+  },
+  "magpie": {
+    "name": "12ZX",
+    "summary": {
+      "zh": "12ZX 公益站模型供应商，支持浏览器登录、每日自动签到和算力自动兑换为公益站额度。",
+      "en": "12ZX relay provider with browser login, daily check-in and automatic points exchange."
+    },
+    "options": {
+      "baseUrl": "https://ai.12zx.net/v1",
+      "siteBase": "https://www.12zx.net",
+      "consoleBase": "https://api.12zx.net",
+      "contextWindow": 200000,
+      "outputWindow": 32000,
+      "autoExchange": true,
+      "exchangePoints": 0,
+      "exchangeOfferId": "public-ai"
+    }
+  },
+  "scripts": {
+    "test": "node --test"
+  }
+}
