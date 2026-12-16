@@ -181,7 +181,7 @@ export function extractModels(data, url, provider, limits) {
   return Object.fromEntries(list.filter((m) => typeof m?.id === "string" && m.id).map((m) => [m.id, {
     id: m.id,
     name: m.name || m.id,
-    api: { id: m.id, url, npm: "@ai-sdk/openai-compatible" },
+    api: { id: m.id, url, npm: "@ai-sdk/openai" },
     limit: {
       context: resolveContext(provider, m.id, m.id, limits),
       output: Number(m.output) > 0 ? Number(m.output) : (limits.outputWindow || DEFAULT_OUTPUT),

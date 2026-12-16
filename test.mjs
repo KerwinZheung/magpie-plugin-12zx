@@ -189,10 +189,13 @@ test("plugin config preserves existing provider key, models and context windows"
   await plugin.config(config);
   assert.equal(config.provider["12zx"].key, "sk-existing");
   assert.deepEqual(config.provider["12zx"].contexts, { "*": 300000, "gpt-6.1-sol": 1000000 });
-  assert.equal(config.provider["12zx"].api, "https://ai.12zx.net/v1");
+  assert.equal(config.provider["12zx"].api, "https://api.12zx.net/v1");
+  assert.equal(config.provider["12zx"].npm, "@ai-sdk/openai");
+  assert.equal(config.provider["12zx"].models["gpt-6.3-astra"].api.npm, "@ai-sdk/openai");
   assert.equal(config.provider["12zx"].models["gpt-6.1-sol"].id, "gpt-6.1-sol");
   assert.equal(config.provider["12zx"].models["gpt-6.3-astra"].limit.context, 300000);
   assert.deepEqual(plugin.auth.methods.map((m) => m.type), ["oauth", "api"]);
+  assert.equal(typeof plugin.auth.loader, "function");
   assert.equal(typeof plugin.auth.checkin, "function");
   assert.equal(typeof plugin.auth.usage, "function");
   assert.equal(typeof plugin.auth.action, "function");

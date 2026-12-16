@@ -26,7 +26,8 @@
     "magpie-plugin",
     "12zx",
     "checkin",
-    "compaction"
+    "exchange",
+    "responses"
   ],
   "engines": {
     "node": ">=22"
@@ -41,7 +42,7 @@
       "en": "12ZX relay provider with browser login, daily check-in and automatic points exchange."
     },
     "options": {
-      "baseUrl": "https://ai.12zx.net/v1",
+      "baseUrl": "https://api.12zx.net/v1",
       "siteBase": "https://www.12zx.net",
       "consoleBase": "https://api.12zx.net",
       "contextWindow": 200000,

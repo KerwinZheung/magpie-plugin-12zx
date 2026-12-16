@@ -12,7 +12,7 @@ import {
 const PROVIDER = "12zx";
 const DEFAULT_SITE = "https://www.12zx.net";
 const DEFAULT_CONSOLE = "https://api.12zx.net";
-const DEFAULT_GATEWAY = "https://ai.12zx.net/v1";
+const DEFAULT_GATEWAY = "https://api.12zx.net/v1";
 const TOKEN_NAME = "magpie-plugin-12zx";
 const DAILY_ACTION = {
   id: "daily-checkin",
@@ -326,7 +326,7 @@ function browserMethod(runtime) {
             check(key, "已登录 12ZX，但未能自动获取 API 令牌。请确认 api.12zx.net 控制台可访问后重试，或使用 API Key 登录方式。");
             return {
               type: "success",
-              access: key,
+              key,
               refresh: "",
               expires: 0,
               accountId: `12zx-web-${hash(id).slice(0, 12)}`,
@@ -390,7 +390,7 @@ export const Plugin12zx = async (_input = {}, options = {}) => {
         [id]: {
           id,
           name: "GPT-6.3 Astra",
-          api: { id, url: gateway, npm: "@ai-sdk/openai-compatible" },
+          api: { id, url: gateway, npm: "@ai-sdk/openai" },
           limit: { context: resolveContext(provider, id, id, limits), output: DEFAULT_OUTPUT },
           reasoning: true,
           tool_call: true,
@@ -400,7 +400,7 @@ export const Plugin12zx = async (_input = {}, options = {}) => {
       config.provider[PROVIDER] = {
         ...provider,
         name: "12ZX",
-        npm: "@ai-sdk/openai-compatible",
+        npm: "@ai-sdk/openai",
         api: gateway,
         models: { ...fallback, ...(provider.models || {}) },
       };
@@ -409,6 +409,20 @@ export const Plugin12zx = async (_input = {}, options = {}) => {
       provider: PROVIDER,
       icon: "🎁",
       methods: [browserMethod(runtime), apiKeyMethod(runtime)],
+      async loader(getAuth) {
+        const auth = await getAuth();
+        const key = auth?.key || auth?.apiKey || auth?.access || savedProviderKey(gateway);
+        if (!key) return {};
+        return {
+          baseURL: gateway,
+          apiKey: key,
+          async fetch(input, init = {}) {
+            const headers = new Headers(init.headers ?? input?.headers);
+            headers.set("authorization", `Bearer ${key}`);
+            return fetch(input, { ...init, headers });
+          },
+        };
+      },
       async checkin(getAuth) { return doCheckin(await getAuth(), runtime); },
       async usage(getAuth) { return usage(getAuth, runtime); },
       async action(getAuth, _provider, { id } = {}) {
