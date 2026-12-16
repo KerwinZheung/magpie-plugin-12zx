@@ -1,6 +1,6 @@
 {
   "name": "magpie-plugin-12zx",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Magpie 12ZX 公益站插件：浏览器登录、每日自动签到、算力自动兑换与模型目录。",
   "type": "module",
   "main": "./index.mjs",
@@ -10,7 +10,8 @@
     "contexts.mjs",
     "test.mjs",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "icon.svg"
   ],
   "license": "MIT",
   "repository": {
@@ -36,6 +37,7 @@
     "playwright-core": "1.66.0"
   },
   "magpie": {
+    "icon": "https://raw.githubusercontent.com/KerwinZheung/magpie-plugin-12zx/main/icon.svg",
     "name": "12ZX",
     "summary": {
       "zh": "12ZX 公益站模型供应商，支持浏览器登录、每日自动签到和算力自动兑换为公益站额度。",

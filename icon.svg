@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="12ZX">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0ea5e9"/>
+      <stop offset="1" stop-color="#4338ca"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="56" height="56" rx="14" fill="url(#g)"/>
+  <text x="30" y="43" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="28" font-weight="800" text-anchor="middle" fill="#ffffff">12</text>
+  <path d="M48 13l1.8 4.2L54 19l-4.2 1.8L48 25l-1.8-4.2L42 19l4.2-1.8z" fill="#fde047"/>
+</svg>
